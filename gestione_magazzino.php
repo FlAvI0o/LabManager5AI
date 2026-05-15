@@ -1,68 +1,47 @@
-<?php 
+<?php
+include 'header.php';
 require_once 'config/db.php';
-include 'header.php'; 
 
-if (!isset($_SESSION['user_id']) || $_SESSION['user_type'] !== 'staff') {
-    header("Location: index.php");
-    exit();
+if ($_SESSION['user_type'] !== 'staff') {
+    die("Accesso negato.");
 }
 
-// Fetch all parts
-$stmt = $pdo->query("SELECT * FROM Ricambi ORDER BY descrizione ASC");
-$parts = $stmt->fetchAll();
+// Recupero tutti i ricambi
+$result = $conn->query("SELECT * FROM Ricambi ORDER BY descrizione ASC");
 ?>
 
-<div class="d-flex h-100">
-    <?php include 'sidebar.php'; ?>
-    
-    <div class="p-4 p-lg-5">
-        <header class="mb-5 border-bottom border-secondary-subtle pb-4">
-            <h1 class="font-serif-italic text-white">Magazzino Ricambi</h1>
-            <p class="text-secondary small text-uppercase tracking-widest">Gestione inventario e logistica componenti.</p>
-        </header>
-
-        <section>
-            <div class="card card-custom overflow-hidden">
-                <div class="table-responsive">
-                    <table class="table table-custom mb-0">
-                        <thead>
-                            <tr>
-                                <th class="px-4">Descrizione Ricambio</th>
-                                <th>Logistica/Fornitore</th>
-                                <th class="text-center">Giacenza</th>
-                                <th class="text-end">Prezzo Unitario</th>
-                                <th class="text-end px-4">Inventario</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach($parts as $p): ?>
-                            <tr>
-                                <td class="px-4 py-3">
-                                    <div class="fw-bold"><?php echo $p['descrizione']; ?></div>
-                                    <div class="small text-secondary tracking-widest" style="font-size: 9px;">ID: RC-<?php echo str_pad($p['id_ricambio'], 4, '0', STR_PAD_LEFT); ?></div>
-                                </td>
-                                <td class="small opacity-75 italic font-serif"><?php echo $p['fornitore']; ?></td>
-                                <td class="text-center">
-                                    <span class="fw-bold font-monospace <?php echo $p['quantita_magazzino'] < 5 ? 'text-danger animate-pulse' : ''; ?>">
-                                        <?php echo str_pad($p['quantita_magazzino'], 2, '0', STR_PAD_LEFT); ?>
-                                    </span>
-                                </td>
-                                <td class="text-end text-accent font-monospace fw-bold">€<?php echo number_format($p['prezzo_unitario'], 2); ?></td>
-                                <td class="text-end px-4">
-                                    <form action="update_stock.php" method="POST" class="d-flex justify-content-end gap-1">
-                                        <input type="hidden" name="id" value="<?php echo $p['id_ricambio']; ?>">
-                                        <button name="action" value="sub" class="btn btn-sm btn-outline-secondary border-secondary border-opacity-25 py-0 px-2">-</button>
-                                        <button name="action" value="add" class="btn btn-sm btn-outline-secondary border-secondary border-opacity-25 py-0 px-2">+</button>
-                                    </form>
-                                </td>
-                            </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-    </div>
+<div class="container mt-4">
+    <h2 class="mb-4 text-amber">Magazzino Ricambi</h2>
+    <table class="table table-dark">
+        <thead>
+            <tr>
+                <th>Descrizione</th>
+                <th>Fornitore</th>
+                <th>Giacenza</th>
+                <th>Prezzo Unitario</th>
+                <th>Azione</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php while ($r = $result->fetch_assoc()): ?>
+            <tr>
+                <td><?php echo $r['descrizione']; ?></td>
+                <td><?php echo $r['fornitore']; ?></td>
+                <td class="<?php echo ($r['quantita_magazzino'] < 5) ? 'text-danger fw-bold' : ''; ?>">
+                    <?php echo $r['quantita_magazzino']; ?>
+                </td>
+                <td>€ <?php echo number_format($r['prezzo_unitario'], 2); ?></td>
+                <td>
+                    <form action="update_stock.php" method="POST" class="d-flex">
+                        <input type="hidden" name="id_ricambio" value="<?php echo $r['id_ricambio']; ?>">
+                        <input type="number" name="nuova_quantita" class="form-control form-control-sm me-2" style="width: 80px;">
+                        <button type="submit" class="btn btn-amber btn-sm">Aggiorna</button>
+                    </form>
+                </td>
+            </tr>
+            <?php endwhile; ?>
+        </tbody>
+    </table>
 </div>
 
 <?php include 'footer.php'; ?>

@@ -1,38 +1,34 @@
 <?php
-session_start();
 require_once 'config/db.php';
+session_start();
 
-if (!isset($_SESSION['user_id']) || $_SESSION['user_type'] !== 'staff') {
-    die("Accesso negato");
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_intervento'])) {
+    $id_intervento = $_POST['id_intervento'];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $id_intervento = $_POST['id'];
+    // 1. Calcolo il totale (Manodopera + Ricambi)
+    $query = "SELECT 
+                (i.ore_lavoro * i.prezzo_orario_manodopera) as costo_manodopera,
+                IFNULL(SUM(ir.quantita_usata * ir.prezzo_unitario_storico), 0) as costo_ricambi
+              FROM Interventi i
+              LEFT JOIN Interventi_Ricambi ir ON i.id_intervento = ir.id_intervento
+              WHERE i.id_intervento = ?
+              GROUP BY i.id_intervento";
     
-    // Fetch intervention details
-    $stmt = $pdo->prepare("SELECT * FROM Interventi WHERE id_intervento = ?");
-    $stmt->execute([$id_intervento]);
-    $intervention = $stmt->fetch();
+    $stmt = $conn->prepare($query);
+    $stmt->bind_param("i", $id_intervento);
+    $stmt->execute();
+    $res = $stmt->get_result()->fetch_assoc();
     
-    if (!$intervention || $intervention['stato'] !== 'completato') {
-        die("Impossibile generare fattura per interventi non completati.");
+    $totale = $res['costo_manodopera'] + $res['costo_ricambi'];
+
+    // 2. Inserisco la fattura
+    $stmt_f = $conn->prepare("INSERT INTO Fatture (importo_totale, id_intervento) VALUES (?, ?)");
+    $stmt_f->bind_param("di", $totale, $id_intervento); // "d" per decimal/double, "i" per integer
+
+    if ($stmt_f->execute()) {
+        header("Location: staff_dashboard.php?success=invoice");
+    } else {
+        header("Location: staff_dashboard.php?error=invoice_exists");
     }
-    
-    // Calculate total
-    $manodopera = $intervention['ore_lavoro'] * $intervention['prezzo_orario_manodopera'];
-    
-    // Fetch parts used
-    $stmt = $pdo->prepare("SELECT SUM(quantita_usata * prezzo_unitario_storico) as total_parts FROM Interventi_Ricambi WHERE id_intervento = ?");
-    $stmt->execute([$id_intervento]);
-    $parts_total = $stmt->fetch()['total_parts'] ?? 0;
-    
-    $totale = $manodopera + $parts_total;
-    
-    // Create Invoice
-    $stmt = $pdo->prepare("INSERT INTO Fatture (data_emissione, importo_totale, id_intervento) VALUES (NOW(), ?, ?)");
-    $stmt->execute([$totale, $id_intervento]);
-    
-    header("Location: staff_dashboard.php?invoice_success=1");
     exit();
 }
-?>

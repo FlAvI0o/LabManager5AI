@@ -8,9 +8,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $type = $_POST['type'];
 
     if ($type === 'client') {
-        $stmt = $pdo->prepare("SELECT * FROM Clienti WHERE email = ?");
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
+        $stmt = $conn->prepare("SELECT * FROM Clienti WHERE email = ?");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
 
         if ($user && password_verify($password, $user['password'])) {
             $_SESSION['user_id'] = $user['id_cliente'];
@@ -19,10 +21,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: client_dashboard.php");
             exit();
         }
+        if ($stmt) $stmt->close();
+        
     } else {
-        $stmt = $pdo->prepare("SELECT * FROM Personale WHERE email = ?");
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
+        $stmt = $conn->prepare("SELECT * FROM Personale WHERE email = ?");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
 
         if ($user && password_verify($password, $user['password'])) {
             $_SESSION['user_id'] = $user['id_staff'];
@@ -32,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: staff_dashboard.php");
             exit();
         }
+        if ($stmt) $stmt->close();
     }
 
     header("Location: index.php?error=1");

@@ -1,6 +1,15 @@
-
-<?php include 'header.php'; session_start();?>
-
+<?php include 'header.php'; ?>
+<head>
+    <link rel="icon" type="image/png" href="immagini/logo_sporcodiesel.png">
+    <style>
+        body {
+                background-image: url('immagini/logo_gemini.png');
+                background-repeat: no-repeat;
+                background-size: cover;
+                background-position: center;
+            }
+    </style>
+</head>
 <div class="container d-flex align-items-center justify-content-center flex-grow-1">
     <div class="w-100" style="max-width: 400px;">
         <div class="text-center mb-5">
@@ -8,7 +17,7 @@
             <p class="text-accent tracking-widest small fw-bold mb-0 text-uppercase">Officina Meccanica</p>
         </div>
 
-        <div class="card card-custom p-4">
+        <div class="card card-custom p-4" >
             <h5 class="text-center mb-4 small text-uppercase tracking-widest text-secondary">Accesso al Portale</h5>
             
             <?php if(isset($_GET['error'])): ?>
