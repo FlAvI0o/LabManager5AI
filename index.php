@@ -9,9 +9,10 @@
                 background-position: center;
             }
     </style>
+
 </head>
 <div class="container d-flex align-items-center justify-content-center flex-grow-1">
-    <div class="w-100" style="max-width: 400px;">
+    <div class="w-100" style="max-width: 400px; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 9999;">
         <div class="text-center mb-5">
             <h1 class="font-serif-italic display-4 mb-0">TERRONE</h1>
             <p class="text-accent tracking-widest small fw-bold mb-0 text-uppercase">Officina Meccanica</p>
@@ -53,5 +54,3 @@
         </p>
     </div>
 </div>
-
-<?php include 'footer.php'; ?>

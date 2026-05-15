@@ -10,10 +10,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = $_POST['id'];
     $ore = (float)$_POST['ore'];
     
-    $stmt = $pdo->prepare("UPDATE Interventi SET ore_lavoro = ? WHERE id_intervento = ?");
-    $stmt->execute([$ore, $id]);
+    // Passaggio a mysqli con $conn
+    $stmt = $conn->prepare("UPDATE Interventi SET ore_lavoro = ? WHERE id_intervento = ?");
+    // "d" per double/float (ore), "i" per integer (id)
+    $stmt->bind_param("di", $ore, $id);
     
-    header("Location: staff_dashboard.php");
-    exit();
+    if ($stmt->execute()) {
+        $stmt->close();
+        header("Location: staff_dashboard.php");
+        exit();
+    } else {
+        die("Errore nell'aggiornamento delle ore: " . $conn->error);
+    }
 }
 ?>

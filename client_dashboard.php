@@ -1,11 +1,15 @@
 <?php
-include 'header.php';
+session_start(); // 1. Prima di tutto avvio la sessione
 require_once 'config/db.php';
 
+// 2. Faccio i controlli di sicurezza e gli eventuali redirect
 if (!isset($_SESSION['user_id']) || $_SESSION['user_type'] !== 'client') {
     header("Location: index.php");
     exit();
 }
+
+// 3. SOLO ORA, dopo i controlli, includo l'header che inizia a stampare la pagina
+include 'header.php';
 
 $client_id = $_SESSION['user_id'];
 
