@@ -1,0 +1,6 @@
+{
+  "name": "Moderna Officina PHP",
+  "description": "Porting in PHP puro del sistema gestionale Moderna Officina. Include gestione interventi, magazzino e area clienti con tema Sophisticated Dark.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
